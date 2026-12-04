@@ -68,6 +68,7 @@
   - Benutzerliste: gesperrte Konten stehen unter "Aktiv" mit Badge "Gesperrt" (Entscheid: kein eigener Filter); in
     "Im Minus" ebenfalls mit Badge. Rangliste/Statistik unverändert (filtern nicht nach Status).
   - Zählt nicht als aktiver Admin (Regel "letzter Admin").
+- Loginname ändern: Kassier und Admin in der Benutzer-Detailansicht (`PUT /admin/benutzer/{user}/loginname`, `UserController@username`; Kassiers nicht bei Admin-Konten, das eigene Konto ist erlaubt). Gleiche Regeln wie bei der Registrierung (klein geschrieben, 3–32 Zeichen, eindeutig, nicht reserviert), Protokoll `user.username_changed` (alt/neu). Danach Mail (`KassierNotice`) an die Konto-E-Mail mit altem/neuem Namen, Änderer, Zeit und ggf. neuem persönlichem Login-Link; Mailfehler lassen die Änderung bestehen (Warnung + Log), ohne E-Mail keine Mail.
 - Interner Hinweis (Entscheid 2026-10-24): Kassier und Admin tragen in der Benutzer-Detailansicht pro Benutzer einen
   einzeiligen Hinweis ein (max. 100 Zeichen, z.B. wer hinter einem nichtssagenden Benutzernamen steckt). Verschlüsselt
   gespeichert (`users.staff_note`), in der Benutzerliste unter dem Namen und in der Kassier-Übersicht bei offenen TWINT-Einzahlungen, Änderungen im Protokoll (`user.note`, alt/neu).

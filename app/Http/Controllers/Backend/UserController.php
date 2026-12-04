@@ -3,19 +3,26 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Mail\KassierNotice;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\Ledger;
 use App\Services\LedgerException;
+use App\Services\MailSettings;
+use App\Support\AppSettings;
 use App\Support\Money;
 use App\Support\UserRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * User management for kassiers and admins. Only admins change roles or touch admin accounts.
@@ -84,6 +91,72 @@ class UserController extends Controller
         ]), true);
 
         return back()->with('status', __('users.password_set'));
+    }
+
+    /**
+     * Changes the login name (kassier and admin; kassiers not on admin accounts, one's own account is allowed).
+     * The account's email gets a notice with the old and new name; a failed mail keeps the change.
+     */
+    public function username(Request $request, User $user): RedirectResponse
+    {
+        $this->guardAdminTarget($request, $user);
+        $request->merge(['username' => Str::lower(trim((string) $request->input('username')))]);
+        $data = $request->validate(['username' => UserRules::username($user->id)]);
+
+        $old = (string) $user->username;
+        $new = $data['username'];
+        if ($old === $new) {
+            return back()->with('status', __('users.username_unchanged'));
+        }
+
+        Audit::save('user.username_changed', $user->forceFill(['username' => $new]));
+
+        $email = trim((string) $user->email);
+        if ($email === '') {
+            return back()->with('status', __('users.username_saved_no_mail'));
+        }
+
+        $lines = [__('mail.username_line', ['name' => $user->displayName()]), __('mail.username_line_login')];
+        $outro = [];
+        if ($this->personalLoginApplies($user)) {
+            $outro[] = __('mail.username_personal', ['url' => route('login.personal.user', $new)]);
+        }
+
+        try {
+            MailSettings::apply();
+            Mail::to($email)->send(new KassierNotice(
+                __('mail.username_subject'),
+                $lines,
+                route('login'),
+                __('mail.username_button'),
+                [
+                    __('mail.username_row_old') => $old,
+                    __('mail.username_row_new') => $new,
+                    __('mail.username_row_by') => $request->user()->displayName(),
+                    __('mail.username_row_time') => local_time(now()),
+                ],
+                null,
+                $outro,
+            ));
+        } catch (Throwable $e) {
+            Log::warning('Login name notice failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+
+            return back()->with('warning', __('users.username_saved_mail_failed'));
+        }
+
+        return back()->with('status', __('users.username_saved'));
+    }
+
+    /** The personal login link only works with the feature on and a complete, linked personal provider. */
+    private function personalLoginApplies(User $user): bool
+    {
+        if (! AppSettings::personalSsoAllowed()) {
+            return false;
+        }
+        $provider = $user->personalSsoProvider()->first();
+
+        return $provider !== null && $provider->isUsable()
+            && $provider->identities()->where('user_id', $user->id)->exists();
     }
 
     public function resetTotp(Request $request, User $user): RedirectResponse

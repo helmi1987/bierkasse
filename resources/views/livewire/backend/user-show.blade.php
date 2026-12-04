@@ -107,6 +107,22 @@
     @endunless
 
     @unless ($protected)
+        <section class="card" data-testid="username-change">
+            <h2>{{ __('users.username_heading') }}</h2>
+            <form method="post" action="{{ route('backend.users.username', $user) }}" class="stack" autocomplete="off">
+                @csrf
+                @method('PUT')
+                <div class="field">
+                    <label for="username">{{ __('users.username_label', ['name' => $user->username]) }}</label>
+                    <input type="text" id="username" name="username" value="{{ old('username', $user->username) }}" minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" required>
+                    <div class="hint">{{ __('users.username_hint') }}</div>
+                </div>
+                <button type="submit" class="btn">{{ __('users.username_submit') }}</button>
+            </form>
+        </section>
+    @endunless
+
+    @unless ($protected)
         <section class="card">
             <h2>{{ __('users.password_heading') }}</h2>
             <form method="post" action="{{ route('backend.users.password', $user) }}" class="stack" autocomplete="off">

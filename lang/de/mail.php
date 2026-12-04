@@ -72,4 +72,15 @@ return [
     'emergency_row_left' => 'Ausgetreten',
     'emergency_button' => 'Notfallplan öffnen',
     'emergency_outro' => 'Diese Erinnerung kommt höchstens einmal pro Woche, bis der Notfallplan neu gedruckt ist.',
+
+    // Login name changed by kassier/admin.
+    'username_subject' => 'Loginname geändert',
+    'username_line' => 'Hallo :name, dein Loginname wurde geändert.',
+    'username_line_login' => 'Melde dich ab sofort mit dem neuen Loginname an. Das Passwort bleibt unverändert.',
+    'username_personal' => 'Dein persönlicher Login-Link hat sich geändert: :url',
+    'username_row_old' => 'Bisheriger Loginname',
+    'username_row_new' => 'Neuer Loginname',
+    'username_row_by' => 'Geändert von',
+    'username_row_time' => 'Zeitpunkt',
+    'username_button' => 'Zur Anmeldung',
 ];

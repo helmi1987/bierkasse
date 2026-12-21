@@ -51,6 +51,7 @@ Die Domain ist frei wählbar; nichts ist fest auf eine Domain eingestellt.
 
 | Version | Art | Änderung |
 |---|---|---|
+| 1.43.3 | Verbesserung | Komponenten aktualisiert: laravel/framework, livewire/livewire, laravel/pint, nunomaduro/collision, phpunit/phpunit (#122) |
 | 1.43.2 | Verbesserung | Komponenten aktualisiert: laravel/framework, livewire/livewire, phpunit/phpunit (#121) |
 | 1.43.1 | Verbesserung | Komponenten aktualisiert: laravel/framework, livewire/livewire, phpunit/phpunit (#120) |
 | 1.43.0 | Neue Funktion | Admin und Kassier können den Loginnamen im Backend ändern; das Konto erhält eine E-Mail |
